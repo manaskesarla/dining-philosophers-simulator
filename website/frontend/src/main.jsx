@@ -16,6 +16,8 @@ import {
   Plus,
   ChartNoAxesColumnIncreasing,
   Radio,
+  ShieldAlert,
+  FastForward,
 } from 'lucide-react';
 import { useSimulation } from './useSimulation';
 import { DiningTable, StateLabel } from './Table';
@@ -28,6 +30,20 @@ const fields = [
   ['eatMs', 'Eating time', 0, 60000, 50],
 ];
 const seconds = (ms) => (ms / 1000).toFixed(2);
+const policies = [
+  ['fifo', 'Strict FIFO (atomic pair)'],
+  ['bypass', 'Bounded-bypass FIFO'],
+  ['hierarchy', 'Resource hierarchy'],
+  ['waiter', 'Waiter / N-1 semaphore'],
+  ['naive', 'Naive left-then-right'],
+];
+const policyText = {
+  fifo: 'a strict FIFO scheduler that grants both forks atomically',
+  bypass: 'bounded-bypass FIFO: blocked heads may be overtaken a limited number of times',
+  hierarchy: 'ordered resource acquisition (lower-numbered fork first)',
+  waiter: 'a waiter that seats at most N-1 philosophers',
+  naive: 'the deadlock-prone textbook algorithm, guarded by a wait-for-graph detector',
+};
 
 function Controls({ state, busy, command }) {
   const [draft, setDraft] = useState(state.config);
@@ -35,7 +51,7 @@ function Controls({ state, busy, command }) {
     setDraft(state.config);
   }, [state.generation]);
   const active = ['Running', 'Paused'].includes(state.status);
-  const valid = fields.every(
+  const valid = [...fields, ['bypass', '', 0, 100], ['gapMs', '', 0, 60000]].every(
     ([key, , min, max]) =>
       /^\d+$/.test(draft[key]) && +draft[key] >= min && +draft[key] <= max,
   );
@@ -90,6 +106,59 @@ function Controls({ state, busy, command }) {
               </div>
             </div>
           ))}
+          <div className="field">
+            <label htmlFor="policy">Allocation policy</label>
+            <select
+              id="policy"
+              className="select"
+              value={draft.policy}
+              onChange={(e) => change('policy', e.target.value)}
+            >
+              {policies.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {draft.policy === 'bypass' && (
+            <div className="field">
+              <label htmlFor="bypass">Bypass limit</label>
+              <input
+                id="bypass"
+                className="select"
+                type="number"
+                min={0}
+                max={100}
+                value={draft.bypass}
+                onChange={(e) => change('bypass', e.target.value)}
+              />
+            </div>
+          )}
+          {['hierarchy', 'waiter', 'naive'].includes(draft.policy) && (
+            <div className="field">
+              <label htmlFor="gapMs">Pickup gap (ms)</label>
+              <input
+                id="gapMs"
+                className="select"
+                type="number"
+                min={0}
+                max={60000}
+                value={draft.gapMs}
+                onChange={(e) => change('gapMs', e.target.value)}
+              />
+            </div>
+          )}
+          {draft.policy === 'naive' && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.recover}
+                onChange={(e) => change('recover', e.target.checked)}
+              />
+              Recover from deadlock by preemption
+            </label>
+          )}
         </fieldset>
         {!valid && (
           <p className="error" role="alert">
@@ -146,6 +215,14 @@ function Metrics({ state }) {
       'teal',
     ],
     [Users, 'Peak eaters', state.peak, '', 'orange'],
+    [
+      ShieldAlert,
+      'Deadlocks / preemptions',
+      state.deadlocks + ' / ' + state.preemptions,
+      '',
+      'red',
+    ],
+    [FastForward, 'Queue bypasses', state.bypasses, '', 'blue'],
   ];
   return (
     <div className="metrics">
@@ -179,7 +256,7 @@ function Results({ state }) {
         <table>
           <thead>
             <tr>
-              {['Seat', 'State', 'Meals', 'Avg wait', 'Max wait'].map((h) => (
+              {['Seat', 'State', 'Meals', 'Avg wait', 'Max wait', 'Preempted'].map((h) => (
                 <th key={h}>{h}</th>
               ))}
             </tr>
@@ -196,6 +273,7 @@ function Results({ state }) {
                 <td>{p.meals}</td>
                 <td>{p.avgWait.toFixed(1)} ms</td>
                 <td>{p.maxWait.toFixed(1)} ms</td>
+                <td>{p.preempted}</td>
               </tr>
             ))}
           </tbody>
@@ -276,8 +354,8 @@ function App() {
           <div>
             <h1>Dining philosophers</h1>
             <p>
-              Explore thread synchronization and fork sharing with a strict FIFO
-              scheduler.
+              Explore thread synchronization and fork sharing with{' '}
+              {state ? policyText[state.config.policy] : 'a choice of schedulers'}.
             </p>
           </div>
           {state && (
@@ -303,6 +381,13 @@ function App() {
           </div>
         ) : (
           <>
+            {state.status === 'Deadlocked' && (
+              <p className="notice deadlock" role="alert">
+                Deadlock: {state.cycle.map((i) => 'P' + i).join(' → ')} → P
+                {state.cycle[0]}. Every philosopher holds one fork and waits for
+                the next — circular wait.
+              </p>
+            )}
             <Metrics state={state} />
             <div className="workbench">
               <DiningTable state={state} />

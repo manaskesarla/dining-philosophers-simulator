@@ -142,7 +142,7 @@ h1 {
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 20px;
 }
@@ -183,6 +183,38 @@ h1 {
 .teal {
   color: #2d8477;
   background: #e2f4ee;
+}
+.red {
+  color: #b23b3b;
+  background: #fbe6e4;
+}
+.session.deadlocked {
+  background: #fbe6e4;
+  color: #9b2c2c;
+  border-color: #efc4c0;
+}
+.notice.deadlock {
+  color: #8f2424;
+  background: #fbe6e4;
+  font-weight: 560;
+}
+.select {
+  height: 36px;
+  min-width: 150px;
+  border: 1px solid #d9dae5;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 0.88rem;
+  color: #3c3d4a;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #484957;
 }
 .orange {
   color: #ad7439;

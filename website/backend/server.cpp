@@ -36,6 +36,14 @@ public:
                 if (current.status == Status::Running || current.status == Status::Paused)
                     throw std::logic_error("A simulation is already active.");
                 Config cfg{number("count"), number("rounds"), number("thinkMs"), number("eatMs")};
+                // Optional fields keep older clients (and the original API) working.
+                if (req.has_param("policy")) cfg.policy = parsePolicy(req.get_param_value("policy"));
+                if (req.has_param("bypass")) cfg.bypass = number("bypass");
+                if (req.has_param("gapMs")) cfg.gapMs = number("gapMs");
+                if (req.has_param("recover")) {
+                    const auto flag = req.get_param_value("recover");
+                    cfg.recover = flag == "true" || flag == "1";
+                }
                 auto next = std::make_unique<Simulation>(cfg);
                 next->start();
                 sim_ = std::move(next);
@@ -71,9 +79,13 @@ std::string json(const Packet& packet) {
         << R"({"generation":)" << packet.generation << R"(,"seq":)" << s.sequence
         << R"(,"status":)" << std::quoted(name(s.status))
         << R"(,"config":{"count":)" << c.count << R"(,"rounds":)" << c.rounds
-        << R"(,"thinkMs":)" << c.thinkMs << R"(,"eatMs":)" << c.eatMs << "}"
+        << R"(,"thinkMs":)" << c.thinkMs << R"(,"eatMs":)" << c.eatMs
+        << R"(,"policy":)" << std::quoted(name(c.policy)) << R"(,"bypass":)" << c.bypass
+        << R"(,"gapMs":)" << c.gapMs << R"(,"recover":)" << (c.recover ? "true" : "false") << "}"
         << R"(,"elapsed":)" << s.elapsed << R"(,"utilization":)" << s.utilization
-        << R"(,"eaters":)" << s.eaters << R"(,"peak":)" << s.peak;
+        << R"(,"eaters":)" << s.eaters << R"(,"peak":)" << s.peak
+        << R"(,"deadlocks":)" << s.deadlocks << R"(,"preemptions":)" << s.preemptions
+        << R"(,"bypasses":)" << s.bypasses;
     auto integers = [&](const char* key, const std::vector<int>& values) {
         out << "," << std::quoted(key) << ":[";
         for (std::size_t i = 0; i < values.size(); ++i) out << (i ? "," : "") << values[i];
@@ -81,12 +93,13 @@ std::string json(const Packet& packet) {
     };
     integers("owners", s.owners);
     integers("queue", s.queue);
+    integers("cycle", s.cycle);
     out << R"(,"people":[)";
     for (std::size_t i = 0; i < s.people.size(); ++i) {
         const auto& p = s.people[i];
         out << (i ? "," : "") << R"({"state":)" << std::quoted(name(p.state))
             << R"(,"meals":)" << p.meals << R"(,"avgWait":)" << (p.grants ? p.waitSum / p.grants : 0)
-            << R"(,"maxWait":)" << p.waitMax << "}";
+            << R"(,"maxWait":)" << p.waitMax << R"(,"preempted":)" << p.preempted << "}";
     }
     out << R"(],"events":[)";
     for (std::size_t i = 0; i < s.events.size(); ++i) {

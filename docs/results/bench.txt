@@ -1,0 +1,16 @@
+Benchmark: 30 rounds, think 20 ms, eat 20 ms, +/-50% jitter, 1 ms pickup gap, 5 seeded trials each
+
+Policy        N     Runtime    Meals/s    Util%   MeanWait   MaxWait    Jain  Peak  Dlock Bypass
+fifo          5     2091.92      72.97    62.71      25.34    100.30   0.997  2.00   0.00   0.00
+bypass        5     1727.84      86.92    73.45      13.17     96.08   0.985  2.00   0.00  41.20
+hierarchy     5     1857.61      80.90    69.10      15.77     82.40   0.975  2.00   0.00   0.00
+waiter        5     2598.42      60.38    52.53      41.66    120.47   0.998  2.00   0.00   0.00
+naive         5     2885.61      54.64    48.44      50.47    204.71   0.999  2.00   0.00   0.00
+fifo         10     2536.76     118.56    50.52      40.05    118.34   0.999  4.20   0.00   0.00
+bypass       10     1702.33     176.29    73.95      12.65     96.68   0.980  5.00   0.00 120.20
+hierarchy    10     1999.67     150.30    63.50      17.47    121.63   0.927  5.00   0.00   0.00
+waiter       10     3178.57     108.72    46.49      60.70    263.27   0.998  3.60   0.00   0.00
+naive        10     2545.99     121.62    51.37      40.86    165.52   0.998  3.60   0.00   0.00
+
+Naive policy without recovery (5 philosophers, 10 rounds, 2 ms gap): 11 of 20 runs deadlocked
+CSV written to docs/results/bench.csv
