@@ -166,10 +166,6 @@ function Controls({ state, busy, command }) {
           </p>
         )}
         <div className="actions">
-          <button className="primary" disabled={busy || active || !valid}>
-            <Play fill="currentColor" />
-            Start simulation
-          </button>
           <div className="paired">
             <button
               type="button"
@@ -190,6 +186,10 @@ function Controls({ state, busy, command }) {
               Reset
             </button>
           </div>
+          <button className="primary" disabled={busy || active || !valid}>
+            <Play fill="currentColor" />
+            Start
+          </button>
         </div>
       </form>
     </section>

@@ -41,8 +41,8 @@ export function DiningTable({ state }) {
         >
           <defs>
             <radialGradient id="surface" cx="36%" cy="30%" r="85%">
-              <stop stopColor="#f5f3ff" />
-              <stop offset="1" stopColor="#ded9f4" />
+              <stop stopColor="#2a2740" />
+              <stop offset="1" stopColor="#1a1829" />
             </radialGradient>
             <pattern
               id="hatch"
@@ -51,7 +51,7 @@ export function DiningTable({ state }) {
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(45)"
             >
-              <line y2="5" stroke="#afa5d8" strokeWidth=".65" />
+              <line y2="5" stroke="#4a4470" strokeWidth=".65" />
             </pattern>
           </defs>
           <circle
@@ -59,33 +59,33 @@ export function DiningTable({ state }) {
             cy="174"
             r="134"
             fill="none"
-            stroke="#c9c4dc"
+            stroke="#3a3654"
             strokeDasharray="3 5"
           />
-          <circle cx="210" cy="177" r="104" fill="#c6c0df" />
+          <circle cx="210" cy="177" r="104" fill="#07070c" />
           <circle
             cx="210"
             cy="174"
             r="104"
             fill="url(#surface)"
-            stroke="#b8afd7"
+            stroke="#4b4572"
           />
           <circle
             cx="210"
             cy="174"
             r="99"
             fill="none"
-            stroke="#fefcff"
+            stroke="#3a3560"
             strokeWidth="2"
           />
           <circle cx="210" cy="174" r="94" fill="url(#hatch)" opacity=".5" />
-          <circle cx="210" cy="174" r="62" fill="#f1eefb" stroke="#d1c9e9" />
+          <circle cx="210" cy="174" r="62" fill="#1c1a2b" stroke="#453f68" />
           <Utensils
             x="199"
             y="144"
             width="22"
             height="22"
-            stroke="#7666a9"
+            stroke="#a596e6"
             strokeWidth="1.7"
           />
           <text className="table-title" x="210" y="185">
